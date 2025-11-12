@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .mode-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .player-setup {
+            margin-bottom: 20px;
+        }
+
+        .player-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .player-input label {
+            min-width: 80px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .player-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .start-btn:hover {
+            background: #5568d3;
+        }
+
+        .game-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .current-player {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 30px 0;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 10px;
+            font-size: 3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #333;
+        }
+
+        .cell:hover:not(:disabled) {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        .cell:disabled {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: #667eea;
+        }
+
+        .cell.o {
+            color: #764ba2;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #28a745;
+            margin-top: 20px;
+            min-height: 30px;
+        }
+
+        .leaderboard {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .leaderboard h2 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin-bottom: 5px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .leaderboard-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .leaderboard-stats {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .view-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .view-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .view-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .cell {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Tic Tac Toe</h1>
+
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="showView('game')">Game</button>
+            <button class="view-btn" onclick="showView('leaderboard')">Leaderboard</button>
+        </div>
+
+        <div id="gameView">
+            <div id="setupScreen">
+                <div class="mode-selector">
+                    <button class="mode-btn active" onclick="selectMode('pvp')">Player vs Player</button>
+                    <button class="mode-btn" onclick="selectMode('ai')">Player vs AI</button>
+                </div>
+
+                <div class="player-setup">
+                    <div class="player-input">
+                        <label>Player 1 (X):</label>
+                        <input type="text" id="player1Name" placeholder="Enter name" value="Player 1">
+                    </div>
+                    <div class="player-input" id="player2Input">
+                        <label>Player 2 (O):</label>
+                        <input type="text" id="player2Name" placeholder="Enter name" value="Player 2">
+                    </div>
+                </div>
+
+                <button class="start-btn" onclick="startGame()">Start Game</button>
+            </div>
+
+            <div id="gameScreen" class="hidden">
+                <div class="score-display">
+                    <div class="score-item">
+                        <div class="score-label" id="score1Label">Player 1</div>
+                        <div class="score-value" id="score1">0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">Draws</div>
+                        <div class="score-value" id="scoreDraw">0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label" id="score2Label">Player 2</div>
+                        <div class="score-value" id="score2">0</div>
+                    </div>
+                </div>
+
+                <div class="game-info">
+                    <div class="current-player" id="currentPlayer"></div>
+                </div>
+
+                <div class="board" id="board"></div>
+
+                <div class="message" id="message"></div>
+
+                <div class="controls">
+                    <button class="control-btn" onclick="resetGame()">New Game</button>
+                    <button class="control-btn" onclick="backToSetup()">Change Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="leaderboardView" class="hidden">
+            <div class="leaderboard">
+                <h2>🏆 Leaderboard</h2>
+                <ul class="leaderboard-list" id="leaderboardList"></ul>
+            </div>
+            <button class="control-btn" onclick="clearLeaderboard()" style="margin-top: 15px;">Clear Leaderboard</button>
+        </div>
+    </div>
+
+    <script>
+        let gameMode = 'pvp';
+        let currentPlayer = 'X';
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = false;
+        let player1Name = 'Player 1';
+        let player2Name = 'Player 2';
+        let scores = {
+            player1: 0,
+            player2: 0,
+            draws: 0
+        };
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+            [0, 4, 8], [2, 4, 6]              // Diagonals
+        ];
+
+        function selectMode(mode) {
+            gameMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const player2Input = document.getElementById('player2Input');
+            const player2NameInput = document.getElementById('player2Name');
+            
+            if (mode === 'ai') {
+                player2Input.style.display = 'none';
+                player2Name = 'AI';
+            } else {
+                player2Input.style.display = 'flex';
+                player2Name = player2NameInput.value || 'Player 2';
+            }
+        }
+
+        function startGame() {
+            player1Name = document.getElementById('player1Name').value || 'Player 1';
+            
+            if (gameMode === 'pvp') {
+                player2Name = document.getElementById('player2Name').value || 'Player 2';
+            } else {
+                player2Name = 'AI';
+            }
+
+            document.getElementById('score1Label').textContent = player1Name;
+            document.getElementById('score2Label').textContent = player2Name;
+
+            document.getElementById('setupScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            initializeBoard();
+            resetGame();
+        }
+
+        function initializeBoard() {
+            const boardElement = document.getElementById('board');
+            boardElement.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('button');
+                cell.classList.add('cell');
+                cell.setAttribute('data-index', i);
+                cell.addEventListener('click', handleCellClick);
+                boardElement.appendChild(cell);
+            }
+        }
+
+        function handleCellClick(event) {
+            const index = event.target.getAttribute('data-index');
+            
+            if (board[index] !== '' || !gameActive) {
+                return;
+            }
+
+            makeMove(index, currentPlayer);
+
+            if (gameActive && gameMode === 'ai' && currentPlayer === 'O') {
+                setTimeout(makeAIMove, 500);
+            }
+        }
+
+        function makeMove(index, player) {
+            board[index] = player;
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            cell.textContent = player;
+            cell.classList.add(player.toLowerCase());
+            cell.disabled = true;
+
+            checkResult();
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            let winner = null;
+
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    roundWon = true;
+                    winner = board[a];
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                gameActive = false;
+                const winnerName = winner === 'X' ? player1Name : player2Name;
+                document.getElementById('message').textContent = `🎉 ${winnerName} wins!`;
+                
+                if (winner === 'X') {
+                    scores.player1++;
+                    document.getElementById('score1').textContent = scores.player1;
+                } else {
+                    scores.player2++;
+                    document.getElementById('score2').textContent = scores.player2;
+                }
+
+                updateLeaderboard(winner);
+                return;
+            }
+
+            if (!board.includes('')) {
+                gameActive = false;
+                document.getElementById('message').textContent = '🤝 It\'s a draw!';
+                scores.draws++;
+                document.getElementById('scoreDraw').textContent = scores.draws;
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateCurrentPlayerDisplay();
+        }
+
+        function updateCurrentPlayerDisplay() {
+            const playerName = currentPlayer === 'X' ? player1Name : player2Name;
+            document.getElementById('currentPlayer').textContent = `Current Player: ${playerName} (${currentPlayer})`;
+        }
+
+        function makeAIMove() {
+            if (!gameActive) return;
+
+            // AI strategy: Try to win, block opponent, or take center/corner
+            let move = findWinningMove('O') ?? findWinningMove('X') ?? findStrategicMove();
+            
+            if (move !== null) {
+                makeMove(move, 'O');
+            }
+        }
+
+        function findWinningMove(player) {
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                const line = [board[a], board[b], board[c]];
+                const emptyIndex = line.indexOf('');
+                
+                if (line.filter(cell => cell === player).length === 2 && emptyIndex !== -1) {
+                    return condition[emptyIndex];
+                }
+            }
+            return null;
+        }
+
+        function findStrategicMove() {
+            // Try center
+            if (board[4] === '') return 4;
+            
+            // Try corners
+            const corners = [0, 2, 6, 8];
+            const emptyCorners = corners.filter(i => board[i] === '');
+            if (emptyCorners.length > 0) {
+                return emptyCorners[Math.floor(Math.random() * emptyCorners.length)];
+            }
+            
+            // Take any available spot
+            const emptySpots = board.map((cell, index) => cell === '' ? index : null).filter(i => i !== null);
+            return emptySpots[Math.floor(Math.random() * emptySpots.length)];
+        }
+
+        function resetGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            document.getElementById('message').textContent = '';
+            
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.textContent = '';
+                cell.disabled = false;
+                cell.classList.remove('x', 'o');
+            });
+
+            updateCurrentPlayerDisplay();
+        }
+
+        function backToSetup() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('setupScreen').classList.remove('hidden');
+            scores = { player1: 0, player2: 0, draws: 0 };
+            document.getElementById('score1').textContent = '0';
+            document.getElementById('score2').textContent = '0';
+            document.getElementById('scoreDraw').textContent = '0';
+        }
+
+        function updateLeaderboard(winner) {
+            const winnerName = winner === 'X' ? player1Name : player2Name;
+            let leaderboard = JSON.parse(localStorage.getItem('tictactoe_leaderboard') || '{}');
+            
+            if (!leaderboard[winnerName]) {
+                leaderboard[winnerName] = { wins: 0, games: 0 };
+            }
+            
+            leaderboard[winnerName].wins++;
+            leaderboard[winnerName].games++;
+
+            // Update loser's games count
+            const loserName = winner === 'X' ? player2Name : player1Name;
+            if (loserName !== 'AI') {
+                if (!leaderboard[loserName]) {
+                    leaderboard[loserName] = { wins: 0, games: 0 };
+                }
+                leaderboard[loserName].games++;
+            }
+
+            localStorage.setItem('tictactoe_leaderboard', JSON.stringify(leaderboard));
+            displayLeaderboard();
+        }
+
+        function displayLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('tictactoe_leaderboard') || '{}');
+            const leaderboardList = document.getElementById('leaderboardList');
+            
+            const sortedPlayers = Object.entries(leaderboard)
+                .sort((a, b) => b[1].wins - a[1].wins);
+
+            if (sortedPlayers.length === 0) {
+                leaderboardList.innerHTML = '<li style="text-align: center; padding: 20px; color: #666;">No games played yet</li>';
+                return;
+            }
+
+            leaderboardList.innerHTML = sortedPlayers.map(([name, stats]) => {
+                const winRate = ((stats.wins / stats.games) * 100).toFixed(1);
+                return `
+                    <li class="leaderboard-item">
+                        <span class="leaderboard-name">${name}</span>
+                        <span class="leaderboard-stats">${stats.wins}W - ${stats.games - stats.wins}L (${winRate}%)</span>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        function clearLeaderboard() {
+            if (confirm('Are you sure you want to clear the leaderboard?')) {
+                localStorage.removeItem('tictactoe_leaderboard');
+                displayLeaderboard();
+            }
+        }
+
+        function showView(view) {
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (view === 'game') {
+                document.getElementById('gameView').classList.remove('hidden');
+                document.getElementById('leaderboardView').classList.add('hidden');
+            } else {
+                document.getElementById('gameView').classList.add('hidden');
+                document.getElementById('leaderboardView').classList.remove('hidden');
+                displayLeaderboard();
+            }
+        }
+
+        // Initialize leaderboard on load
+        displayLeaderboard();
+    </script>
+</body>
+</html>
